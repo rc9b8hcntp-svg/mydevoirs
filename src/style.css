@@ -1569,8 +1569,8 @@ dialog.editdlg[open] { display: flex; flex-direction: column; }
   border-radius: 26px; border: 1px solid var(--border);
   background:
     radial-gradient(ellipse 55% 45% at 82% 6%, rgba(255, 236, 190, .85), transparent 70%),
-    radial-gradient(ellipse 70% 55% at 10% 55%, rgba(255, 255, 255, .55), transparent 70%),
-    linear-gradient(180deg, #a9cfe3 0%, #cfe4e9 46%, #f3ecdf 100%);
+    radial-gradient(ellipse 70% 55% at 10% 55%, rgba(255, 255, 255, .45), transparent 70%),
+    linear-gradient(180deg, #a3c1d3 0%, #bfd5de 48%, #dde7e6 100%);
   box-shadow: inset 0 0 60px rgba(255, 255, 255, .35);
 }
 :root[data-theme="dark"] .islands {
@@ -1591,23 +1591,16 @@ dialog.editdlg[open] { display: flex; flex-direction: column; }
     radial-gradient(1px 1px at 74px 156px, #fff 50%, transparent 52%);
   background-size: 233px 197px;
 }
-/* Nuages moutonneux : plusieurs boules douces qui se chevauchent */
-.isl-clouds { position: absolute; inset: 0; pointer-events: none; }
+/* Fond nuageux (nuages.webp) : la couche du fond, plus une seconde, retournée et plus légère, qui donne de la profondeur */
+.isl-clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .isl-clouds i {
-  position: absolute; width: 380px; height: 160px; opacity: .85;
-  background:
-    radial-gradient(closest-side at 50% 50%, var(--cloud) 20%, transparent) 50% 20% / 52% 90% no-repeat,
-    radial-gradient(closest-side at 50% 50%, var(--cloud) 25%, transparent) 14% 70% / 46% 66% no-repeat,
-    radial-gradient(closest-side at 50% 50%, var(--cloud) 25%, transparent) 88% 66% / 48% 70% no-repeat,
-    radial-gradient(closest-side at 50% 50%, var(--cloud) 15%, transparent) 50% 92% / 100% 52% no-repeat;
-  animation: islCloud 38s ease-in-out infinite alternate;
+  position: absolute; inset: -3% -6%;
+  background: url("nuages.webp") center bottom / cover no-repeat;
+  animation: islCloud 46s ease-in-out infinite alternate;
 }
-:root[data-theme="dark"] .isl-clouds i { opacity: .38; }
-.isl-clouds i:nth-child(1) { left: -110px; top: 12%; }
-.isl-clouds i:nth-child(2) { right: -130px; top: 26%; width: 460px; height: 200px; animation-duration: 52s; }
-.isl-clouds i:nth-child(3) { left: -90px; bottom: -50px; width: 560px; height: 230px; animation-duration: 46s; }
-.isl-clouds i:nth-child(4) { right: -90px; bottom: -34px; width: 480px; height: 200px; animation-duration: 60s; }
-.isl-clouds i:nth-child(5) { left: 34%; bottom: -92px; width: 520px; height: 200px; opacity: .7; }
+.isl-clouds i:nth-child(1) { transform-origin: center; opacity: .55; scale: -1 1; translate: 0 -16%; animation-duration: 70s; animation-direction: alternate-reverse; -webkit-mask-image: linear-gradient(#000 55%, transparent 88%); mask-image: linear-gradient(#000 55%, transparent 88%); }
+:root[data-theme="dark"] .isl-clouds i { filter: brightness(.55) sepia(.35) hue-rotate(185deg) saturate(1.5); opacity: .55; }
+:root[data-theme="dark"] .isl-clouds i:nth-child(1) { opacity: .28; }
 @keyframes islCloud { from { transform: translateX(-26px); } to { transform: translateX(34px); } }
 
 .isl-scroll { position: absolute; inset: 52px 6px 8px; overflow: auto; }
