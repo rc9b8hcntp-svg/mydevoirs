@@ -178,6 +178,14 @@ kbd { font: 500 12px var(--mono); padding: 2px 7px; border-radius: 6px; backgrou
 .sec .intro li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 9px; flex-shrink: 0; }
 @media (max-width: 860px) { .sec { grid-template-columns: minmax(0, 1fr); padding-block: 56px; } .sec .intro { position: static; } }
 
+/* Îles : section en pleine largeur */
+.sec.wide { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.sec.wide .intro { position: static; }
+.sec.wide .intro p { max-width: 60ch; }
+.sec.wide .intro b { color: var(--text); font-weight: 500; }
+.shot { margin: 0; min-width: 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow-up); }
+
 /* Ajout rapide */
 .demo { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: var(--shadow); display: grid; gap: 18px; min-width: 0; }
 .demo .pick { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -314,7 +322,7 @@ footer { border-top: 1px solid var(--line); padding-block: 36px 48px; display: f
   <div class="wrap">
     <a class="brand" href="#haut"><img alt="" src="icon.png">Mes Devoirs</a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#apercu">Aperçu</a><a href="#rappels">Rappels</a><a href="#fonctions">Fonctions</a><a href="#raccourcis">Raccourcis</a><a href="#extension">Extension</a><a href="#installer">Télécharger</a>
+      <a href="#apercu">Aperçu</a><a href="#iles">Îles</a><a href="#rappels">Rappels</a><a href="#fonctions">Fonctions</a><a href="#raccourcis">Raccourcis</a><a href="#extension">Extension</a><a href="#installer">Télécharger</a>
     </nav>
   </div>
 </header>
@@ -373,6 +381,24 @@ footer { border-top: 1px solid var(--line); padding-block: 36px 48px; display: f
     <p class="cap">Aperçu avec des devoirs d'exemple. Les cases se cochent.</p>
   </section>
 
+  <section class="sec wide" id="iles">
+    <div class="intro">
+      <p class="kicker">Nouveau</p>
+      <h2>Tes matières en îles.</h2>
+      <p>Un deuxième affichage, au choix : chaque matière devient une île flottante dans les nuages. Plus elle a de devoirs, plus son île est grande. Active-le dans <b>Paramètres → Apparence → Affichage → Îles</b>.</p>
+    </div>
+    <figure class="shot">
+      <img src="iles.webp" width="1600" height="1000" loading="lazy" alt="L'affichage Îles de Mes Devoirs : des îles flottantes de tailles différentes, une par matière, devant un ciel nuageux.">
+      <figcaption class="cap">Capture avec des devoirs d'exemple.</figcaption>
+    </figure>
+    <div class="cols">
+      <div><h3>Un coup d'œil suffit</h3><p>La matière qui a le plus de travail se repère tout de suite. Le chiffre sur chaque île indique son nombre de devoirs, en rouge s'il y a du retard.</p></div>
+      <div><h3>Un clic, la liste</h3><p>Clique sur une île pour voir ses devoirs : tu peux les cocher, les modifier, les dupliquer ou les supprimer. L'île « Tout » les regroupe tous.</p></div>
+      <div><h3>Un décor par matière</h3><p>Pyramide en maths, serre en SVT, observatoire en physique-chimie… Une nouvelle matière a aussi son île, et le ciel passe à la nuit en thème sombre.</p></div>
+      <div><h3>Ton semestre</h3><p>Une barre montre la part des devoirs du semestre déjà terminés (de septembre à janvier, puis de février à août).</p></div>
+    </div>
+  </section>
+
   <section class="sec" id="rapide">
     <div class="intro">
       <h2>Une phrase suffit.</h2>
@@ -425,14 +451,15 @@ footer { border-top: 1px solid var(--line); padding-block: 36px 48px; display: f
     </div>
     <div class="groups">
       <div class="group"><h3>Organiser</h3><div class="list">
-        <div><h3>Devoirs, contrôles, exposés</h3><p>Trois types, une durée estimée, une répétition (chaque jour ou chaque semaine) et des notes.</p></div>
+        <div><h3>Devoirs, contrôles, exposés</h3><p>Trois types, une durée estimée, une répétition (chaque jour, semaine ou mois) et des notes.</p></div>
         <div><h3>Modèles avec étapes</h3><p>Exposé, contrôle, lecture… Ils sont modifiables et tu peux créer les tiens.</p></div>
         <div><h3>Matières en couleur</h3><p>Maths, Français, Histoire-Géo, Anglais, SVT et d'autres sont prêtes. Ajoute, retire ou recolore les tiennes.</p></div>
         <div><h3>Emploi du temps</h3><p>Importe-le depuis un fichier CSV, TXT, ICS ou JSON.</p></div>
         <div><h3>Mini-widget</h3><p>Une petite fenêtre toujours visible : en retard, aujourd'hui, demain, avec des cases à cocher. Elle peut rester au-dessus des autres fenêtres.</p></div>
       </div></div>
       <div class="group"><h3>Suivre</h3><div class="list">
-        <div><h3>Notes et moyennes</h3><p>Saisis la note et le coefficient d'un contrôle. La moyenne de chaque matière apparaît dans les statistiques.</p></div>
+        <div><h3>Notes /20 et moyennes</h3><p>Un onglet pour tes résultats, avec barème et coefficient : moyenne de chaque matière, moyenne générale et courbe d'évolution. Les notes des contrôles et exposés y sont reprises.</p></div>
+        <div><h3>Carnet de notes</h3><p>Un onglet « Notes » pour écrire des notes libres et les retrouver avec la recherche.</p></div>
         <div><h3>Statistiques</h3><p>Un anneau de progression de la semaine sur l'accueil, et le détail avec <kbd>Ctrl</kbd> <kbd>I</kbd>.</p></div>
         <div><h3>Corbeille de 30 jours</h3><p>Supprimer ne perd plus rien : tu peux restaurer, ou annuler avec <kbd>Ctrl</kbd> <kbd>Z</kbd>.</p></div>
         <div><h3>Archive automatique</h3><p>Les devoirs terminés depuis plus de N mois partent à l'archive. Ils restent consultables, restaurables, et comptent toujours dans les statistiques.</p></div>
@@ -539,7 +566,7 @@ footer { border-top: 1px solid var(--line); padding-block: 36px 48px; display: f
     </div>
   </section>
 
-  <footer><span>Mes Devoirs 1.0.0</span><span>Fait par Maxence · Licence MIT</span></footer>
+  <footer><span>Mes Devoirs <span id="footVer"></span></span><span>Fait par Maxence · Licence MIT</span></footer>
 </main>
 
 <script>
@@ -740,6 +767,7 @@ footer { border-top: 1px solid var(--line); padding-block: 36px 48px; display: f
         : '<span class="sz">Pas dans cette version</span>';
     });
     var v = String(rel.tag_name || '').replace(/^v/, '');
+    $('footVer').textContent = v;
     var d = rel.published_at ? new Date(rel.published_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     ver.textContent = 'Dernière version : ' + v + (d ? ', publiée le ' + d : '') + '.';
     if (os === 'win') {

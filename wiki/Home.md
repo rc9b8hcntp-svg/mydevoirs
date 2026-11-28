@@ -5,6 +5,10 @@
 - Site : https://rc9b8hcntp-svg.github.io/mydevoirs/
 - Dernière version : https://github.com/rc9b8hcntp-svg/mydevoirs/releases/latest
 
+## Nouveau : l'affichage « Îles »
+
+Chaque matière devient une île flottante, d'autant plus grande qu'elle a de devoirs. Tout est expliqué dans [Fonctionnalités](Fonctionnalites).
+
 ## Pages du wiki
 
 - [Installation](Installation) : télécharger et installer, mises à jour
