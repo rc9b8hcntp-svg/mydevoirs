@@ -86,6 +86,7 @@ const ICONS = {
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
+  island: '<path d="M3 12h18l-3 5-4 4-3-3-4-2z"/><path d="M8 12V8l4-3 4 3v4"/>',
   chart: '<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/>',
   printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
@@ -1072,6 +1073,7 @@ function renderView() {
   });
   if (cal) { $('empty').hidden = true; renderCalendar(); } else { renderList(); }
   if (window.dashboard) window.dashboard.render();
+  if (window.islands) window.islands.render();
 }
 
 function render() {
@@ -1708,6 +1710,7 @@ function openFromNotification(filter) {
   state.search = '';
   $('search').value = '';
   state.view = 'list';
+  if (window.islands) window.islands.showAll(); // affichage Îles : la liste s'ouvre
   render();
 }
 window.devoirsAPI.onNotificationOpen((filter) => {
@@ -2674,6 +2677,7 @@ function setSelectMode(on) {
   $('selBtn').classList.toggle('on', on);
   renderBulk();
   renderList();
+  if (window.islands && window.islands.active()) window.islands.render();
 }
 
 function selectedItems() {
@@ -2686,6 +2690,7 @@ $('bulkAll').addEventListener('click', () => {
   visibleItems().forEach((h) => selected.add(h.id));
   renderBulk();
   renderList();
+  if (window.islands && window.islands.active()) window.islands.render();
 });
 $('bulkDone').addEventListener('click', () => {
   const items = selectedItems();
@@ -2802,6 +2807,8 @@ function cmdActions() {
     ["Thème selon l'heure", () => setTheme('time'), 'theme jour soir'],
     ['Vue liste', () => clickIf('#viewSeg button[data-view="list"]'), 'affichage'],
     ['Vue calendrier', () => clickIf('#viewSeg button[data-view="calendar"]'), 'affichage'],
+    ['Affichage Îles', () => window.islands.setLayout('islands'), 'carte matieres'],
+    ['Affichage Classique', () => window.islands.setLayout('classic'), 'liste normal'],
     ['Statistiques', () => openStats(), 'stats'],
     ['Imprimer / exporter en PDF', () => openPrint(), 'pdf'],
     ['Paramètres', () => openSettings('appearance'), 'reglages options'],
@@ -2878,7 +2885,7 @@ async function init() {
   resetSignatures(); // point de départ pour savoir quels devoirs seront modifiés
   const pendingSpawned = applyPendingSpawns();
 
-  const defaults = { theme: 'light', accent: 'indigo', sort: 'date', startFilter: 'todo', defaultPriority: '1', confirmDelete: true, updateRepo: DEFAULT_UPDATE_REPO, view: 'list', calMode: 'month', updateTag: '', language: 'fr', archiveMonths: 6, lockAfter: 0, widgetAuto: false };
+  const defaults = { theme: 'light', accent: 'indigo', sort: 'date', startFilter: 'todo', defaultPriority: '1', confirmDelete: true, updateRepo: DEFAULT_UPDATE_REPO, view: 'list', layout: 'classic', calMode: 'month', updateTag: '', language: 'fr', archiveMonths: 6, lockAfter: 0, widgetAuto: false };
   state.settings = Object.assign(defaults, data.settings);
   state.settings.updateRepo = DEFAULT_UPDATE_REPO; // dépôt des mises à jour non modifiable
   state.settings.defaultPriority = String(state.settings.defaultPriority);

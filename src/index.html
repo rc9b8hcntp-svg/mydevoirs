@@ -61,7 +61,7 @@
         </div>
         <div class="head-actions">
           <div class="seg view" id="viewSeg" role="radiogroup" aria-label="Affichage">
-            <button data-view="list"><span class="ico" data-icon="list"></span>Liste</button>
+            <button data-view="list"><span class="ico" data-icon="list"></span><span class="vlabel">Liste</span></button>
             <button data-view="calendar"><span class="ico" data-icon="calendar"></span>Calendrier</button>
           </div>
           <button class="icon-btn" id="statsBtn" title="Statistiques (Ctrl+I)" aria-label="Statistiques"><span class="ico" data-icon="chart"></span></button>
@@ -119,10 +119,33 @@
         <div class="cal-grid" id="calGrid"></div>
       </section>
 
-      <ul id="list" class="list"></ul>
-      <div id="empty" class="empty" hidden>
-        <div class="empty-emoji">🎉</div>
-        <p id="emptyText">Rien à afficher ici.</p>
+      <!-- En affichage « Classique », ces blocs sont invisibles pour la mise en page : seules la liste et le message vide comptent -->
+      <div class="stage">
+        <section id="islands" class="islands" aria-label="Carte des îles" hidden>
+          <div class="isl-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="isl-scroll" id="islScroll"><svg id="islSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+          <div class="isl-chips" id="islChips"></div>
+          <div class="isl-progress" id="islProgress">
+            <span id="islSemLabel">Avancement Semestriel : —</span>
+            <progress id="islSemBar" max="100" value="0" aria-label="Avancement Semestriel"></progress>
+          </div>
+          <div class="isl-tip" id="islTip" role="tooltip" hidden></div>
+        </section>
+        <div class="stage-panel" id="islPanel">
+          <div class="isl-panel-head">
+            <div>
+              <h3 id="islPanelTitle">Tous les devoirs</h3>
+              <p id="islPanelSub"></p>
+            </div>
+            <button type="button" class="icon-btn tiny" id="islAdd" title="Nouveau devoir" aria-label="Nouveau devoir"><span class="ico" data-icon="plus"></span></button>
+            <button type="button" class="icon-btn tiny" id="islClose" title="Fermer la liste (Échap)" aria-label="Fermer la liste"><span class="ico" data-icon="x"></span></button>
+          </div>
+          <ul id="list" class="list"></ul>
+          <div id="empty" class="empty" hidden>
+            <div class="empty-emoji">🎉</div>
+            <p id="emptyText">Rien à afficher ici.</p>
+          </div>
+        </div>
       </div>
 
       <!-- Onglet Notes : carnet de notes libres (remplace le reste de la page quand il est ouvert) -->
@@ -481,6 +504,15 @@
         <!-- Apparence -->
         <section data-panel="appearance">
           <h3 class="set-title">Apparence</h3>
+
+          <div class="group">
+            <div class="group-label">Affichage</div>
+            <div class="seg wide" id="layoutSeg" role="radiogroup" aria-label="Affichage">
+              <button data-layout="classic"><span class="ico" data-icon="list"></span>Classique</button>
+              <button data-layout="islands"><span class="ico" data-icon="island"></span>Îles</button>
+            </div>
+            <p class="hint">« Îles » : une carte où chaque matière est une île flottante. Plus une matière a de devoirs, plus son île est grande. Clique sur une île pour les voir.</p>
+          </div>
 
           <div class="group">
             <div class="group-label">Thème</div>
@@ -903,6 +935,7 @@
   <script src="extras.js"></script>
   <script src="notes.js"></script>
   <script src="grades.js"></script>
+  <script src="islands.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>

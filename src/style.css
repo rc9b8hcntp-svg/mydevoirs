@@ -1539,3 +1539,141 @@ dialog.editdlg[open] { display: flex; flex-direction: column; }
   .g-row .g-date { grid-column: 1 / -1; }
   .g-row .g-coef { display: none; }
 }
+
+/* ---------- 2e affichage : « Îles » ---------- */
+/* En classique, ces deux blocs n'existent pas pour la mise en page */
+.stage, .stage-panel { display: contents; }
+.isl-panel-head { display: none; }
+
+.content.islands-on .hero { display: none; }
+.content.islands-on .stage { display: flex; flex: 1; min-height: 0; gap: 14px; margin-bottom: 8px; }
+.content.islands-on .stage-panel { display: none; }
+.content.islands-on.isl-open .stage-panel {
+  display: flex; flex-direction: column; gap: 10px;
+  width: clamp(300px, 36%, 460px); flex-shrink: 0; min-height: 0;
+  padding: 14px 10px 0 12px;
+  background: var(--panel); border: 1px solid var(--border); border-top: 4px solid var(--c, var(--accent)); border-radius: 20px;
+}
+.islands-on .isl-panel-head { display: flex; align-items: center; gap: 6px; }
+.isl-panel-head > div { flex: 1; min-width: 0; }
+.isl-panel-head h3 { margin: 0; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isl-panel-head p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.islands-on .stage-panel .list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; }
+.islands-on .stage-panel .item { flex-wrap: wrap; }
+.islands-on .stage-panel .item .body { flex: 1 1 180px; min-width: 0; }
+.islands-on .stage-panel .item .btns { margin-left: auto; }
+
+.islands {
+  position: relative; flex: 1; min-width: 0; min-height: 300px; overflow: hidden;
+  --cloud: #ffffff;
+  border-radius: 26px; border: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse 55% 45% at 82% 6%, rgba(255, 236, 190, .85), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 10% 55%, rgba(255, 255, 255, .55), transparent 70%),
+    linear-gradient(180deg, #a9cfe3 0%, #cfe4e9 46%, #f3ecdf 100%);
+  box-shadow: inset 0 0 60px rgba(255, 255, 255, .35);
+}
+:root[data-theme="dark"] .islands {
+  --cloud: #6b7db0;
+  background:
+    radial-gradient(circle at calc(100% - 40px) 38px, #fff7d6 0 15px, rgba(255, 244, 200, .26) 17px, transparent 64px),
+    radial-gradient(ellipse 70% 55% at 15% 60%, rgba(96, 110, 180, .28), transparent 70%),
+    linear-gradient(180deg, #0c1330 0%, #1d2a55 55%, #45497a 100%);
+  box-shadow: none;
+}
+/* Étoiles, la nuit seulement */
+:root[data-theme="dark"] .islands::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .75;
+  background-image:
+    radial-gradient(1.3px 1.3px at 22px 34px, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 128px 92px, #dfe6ff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 196px 28px, #fff 50%, transparent 52%),
+    radial-gradient(1px 1px at 74px 156px, #fff 50%, transparent 52%);
+  background-size: 233px 197px;
+}
+/* Nuages moutonneux : plusieurs boules douces qui se chevauchent */
+.isl-clouds { position: absolute; inset: 0; pointer-events: none; }
+.isl-clouds i {
+  position: absolute; width: 380px; height: 160px; opacity: .85;
+  background:
+    radial-gradient(closest-side at 50% 50%, var(--cloud) 20%, transparent) 50% 20% / 52% 90% no-repeat,
+    radial-gradient(closest-side at 50% 50%, var(--cloud) 25%, transparent) 14% 70% / 46% 66% no-repeat,
+    radial-gradient(closest-side at 50% 50%, var(--cloud) 25%, transparent) 88% 66% / 48% 70% no-repeat,
+    radial-gradient(closest-side at 50% 50%, var(--cloud) 15%, transparent) 50% 92% / 100% 52% no-repeat;
+  animation: islCloud 38s ease-in-out infinite alternate;
+}
+:root[data-theme="dark"] .isl-clouds i { opacity: .38; }
+.isl-clouds i:nth-child(1) { left: -110px; top: 12%; }
+.isl-clouds i:nth-child(2) { right: -130px; top: 26%; width: 460px; height: 200px; animation-duration: 52s; }
+.isl-clouds i:nth-child(3) { left: -90px; bottom: -50px; width: 560px; height: 230px; animation-duration: 46s; }
+.isl-clouds i:nth-child(4) { right: -90px; bottom: -34px; width: 480px; height: 200px; animation-duration: 60s; }
+.isl-clouds i:nth-child(5) { left: 34%; bottom: -92px; width: 520px; height: 200px; opacity: .7; }
+@keyframes islCloud { from { transform: translateX(-26px); } to { transform: translateX(34px); } }
+
+.isl-scroll { position: absolute; inset: 52px 6px 8px; overflow: auto; }
+.isl-scroll svg { display: block; margin: 0 auto; user-select: none; }
+.isl { cursor: pointer; outline: none; }
+.isl-float { animation: islFloat 7s ease-in-out infinite; transition: filter .15s; }
+.isl-float.f1 { animation-delay: -1.8s; } .isl-float.f2 { animation-delay: -3.6s; } .isl-float.f3 { animation-delay: -5.2s; }
+@keyframes islFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.isl:hover .isl-float, .isl:focus-visible .isl-float { filter: brightness(1.08) saturate(1.1); }
+.isl-halo { stroke: transparent; stroke-width: 6; stroke-dasharray: 3 12; stroke-linecap: round; }
+.isl.on .isl-halo { stroke: #fff; opacity: .95; }
+.isl:focus-visible .isl-halo { stroke: var(--accent); }
+.isl.dim { opacity: .45; }
+.isl-lampglow { opacity: 0; }
+.isl-pulse { animation: islPulse 3.6s ease-in-out infinite; }
+@keyframes islPulse { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
+.isl-pebble { animation: islFloat 5.5s ease-in-out infinite; }
+.isl-pebble.d1 { animation-delay: -2s; } .isl-pebble.d2 { animation-delay: -3.7s; }
+.isl-mist { pointer-events: none; }
+/* La nuit : paysage plus sombre, fenêtres et lampadaires allumés */
+:root[data-theme="dark"] .isl-scroll svg { filter: saturate(.95); }
+:root[data-theme="dark"] .isl-float { filter: brightness(.84) saturate(.9); }
+:root[data-theme="dark"] .isl:hover .isl-float, :root[data-theme="dark"] .isl:focus-visible .isl-float { filter: brightness(1); }
+:root[data-theme="dark"] .isl-bridges { filter: brightness(.66) saturate(.8); }
+:root[data-theme="dark"] .isl-glass { fill: #ffc533; }
+:root[data-theme="dark"] .isl-glass.hi { fill: #ffe88f; }
+:root[data-theme="dark"] .isl-lampglow { opacity: 1; }
+:root[data-theme="dark"] .isl-mist { opacity: .16; }
+.isl-walkers { pointer-events: none; }
+.isl-badge { pointer-events: none; }
+.isl-name { fill: #fff; font-size: 19px; font-weight: 700; letter-spacing: -.01em; paint-order: stroke; stroke: rgba(16, 32, 44, .25); stroke-width: 2px; }
+.isl-count { fill: #24313d; font-size: 14px; font-weight: 800; }
+.isl-count.late { fill: #fff; }
+.isl-digit { font-size: 27px; font-weight: 800; animation: islFloat 4.5s ease-in-out infinite; }
+.isl-digit.d1 { animation-delay: -1.5s; } .isl-digit.d2 { animation-delay: -3s; }
+
+.isl-chips { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+.isl-chip {
+  pointer-events: auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 99px;
+  background: color-mix(in srgb, var(--panel) 86%, transparent); box-shadow: var(--shadow); font-size: 12.5px;
+}
+.isl-chip:hover { background: var(--panel); }
+.isl-chip b { font-size: 15px; }
+.isl-chip span { color: var(--muted); }
+.isl-chip.late b { color: var(--danger); }
+
+.isl-progress {
+  position: absolute; right: 14px; bottom: 14px; width: min(260px, calc(100% - 28px));
+  padding: 10px 14px 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent); box-shadow: var(--shadow);
+  font-size: 14px; font-weight: 700;
+}
+.isl-progress progress { appearance: none; -webkit-appearance: none; width: 100%; height: 16px; border: 0; }
+.isl-progress progress::-webkit-progress-bar { background: #3d5968; border-radius: 99px; }
+.isl-progress progress::-webkit-progress-value { background: #7cc6ab; border-radius: 99px; transition: width .5s; }
+
+.isl-tip {
+  position: absolute; max-width: 240px; padding: 8px 12px; border-radius: 10px; pointer-events: none;
+  display: flex; flex-direction: column; gap: 2px; text-align: center;
+  background: rgba(35, 66, 52, .93); color: #fff; font-size: 12.5px; box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+}
+.isl-tip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .9; }
+
+@media (max-width: 1050px) {
+  .content.islands-on .stage { position: relative; }
+  .content.islands-on.isl-open .stage-panel { position: absolute; inset: 0 0 0 auto; width: min(420px, 100%); z-index: 3; box-shadow: var(--shadow-up); }
+}
+@media (max-width: 600px) { .content.islands-on .stage { flex: 0 0 auto; height: 70vh; } }
+@media (prefers-reduced-motion: reduce) { .isl-float, .isl-digit, .isl-clouds i, .isl-pulse, .isl-pebble { animation: none; } }

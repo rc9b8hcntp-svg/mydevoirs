@@ -10,6 +10,12 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   // [français, anglais]
   const PAIRS = [
+    // --- Affichage « Îles »
+    ['Îles', 'Islands'], ['Classique', 'Classic'], ['« Îles » : une carte où chaque matière est une île flottante. Plus une matière a de devoirs, plus son île est grande. Clique sur une île pour les voir.', '“Islands”: a map where each subject is a floating island. The more assignments a subject has, the bigger its island. Click an island to see them.'],
+    ['Carte des îles', 'Island map'], ['Fermer la liste (Échap)', 'Close the list (Esc)'], ['Fermer la liste', 'Close the list'],
+    ['Affichage Îles', 'Islands view'], ['Affichage Classique', 'Classic view'], ['Semaine faite', 'Week done'],
+    ['Aucun devoir ici', 'No assignments here'], ['Clique pour ouvrir', 'Click to open'], ['Clique pour voir', 'Click to view'],
+    ['Avancement Semestriel', 'Semester progress'], ['Avancement Semestriel : —', 'Semester progress: —'], ['Aucun devoir daté ce semestre', 'No dated assignments this semester'],
     // --- Onglet Notes
     // --- Onglet Notes /20
     ['Notes /20', 'Grades /20'], ['Notes /20 et moyennes', 'Grades /20 and averages'], ['Moyenne générale', 'Overall average'],
@@ -277,6 +283,9 @@
   // Règles pour les phrases qui contiennent des nombres, des dates ou des noms.
   const num = (n, one, many) => `${n} ${Number(n) > 1 ? many : one}`;
   const RULES = [
+    [/^Avancement Semestriel : (\d+) %$/, (m) => `Semester progress: ${m[1]}%`],
+    [/^(\d+) \/ (\d+) devoirs terminés ce semestre$/, (m) => `${m[1]} / ${m[2]} assignments completed this semester`],
+    [/^(\d+) devoirs?$/, (m) => `${m[1]} assignment${m[1] === '1' ? '' : 's'}`],
     [/^(\d+) notes?$/, (m) => num(m[1], 'note', 'notes')],
     [/^En retard de (\d+) jours$/, (m) => `${m[1]} days late`],
     [/^Prochain devoir créé pour le (.+)$/, (m) => `Next one created for ${m[1]}`],
