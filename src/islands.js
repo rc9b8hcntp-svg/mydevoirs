@@ -470,21 +470,6 @@
     if (rnd() > .5) bench(g, 56, 52); else oak(g, 46, 66, .56);
   }
 
-  // Petit élève ; (0,0) = les pieds
-  function student(g, x, y, shirt, k) {
-    const p = group(g, x, y, k);
-    ell(p, 0, 1, 9, 3.5, '#000', { opacity: .18 });
-    rect(p, -5, -10, 4, 11, '#4a5570', { rx: 1.5 });
-    rect(p, 1, -10, 4, 11, '#4a5570', { rx: 1.5 });
-    rect(p, 4, -24, 6, 13, '#a9704a', { rx: 3 });
-    rect(p, -7, -25, 14, 17, shirt, { rx: 5 });
-    ell(p, 0, -33, 9, 9, '#f0c7a0');
-    path(p, 'M -9 -34 C -10 -47 11 -47 9 -33 C 4 -39 -3 -36 -9 -34 Z', '#6b4530');
-    ell(p, -3.5, -32, 1.2, 1.5, '#333');
-    ell(p, 2, -32, 1.2, 1.5, '#333');
-    return p;
-  }
-
   // ---------- Données ----------
   // Devoirs affichés selon le filtre et la recherche en cours, toutes matières confondues
   function filtered() {
@@ -571,22 +556,6 @@
       top += rowH(row.max);
     });
     return out;
-  }
-
-  // Départ, point de courbure et arrivée d'un pont (plus bas sur les grandes îles)
-  function bridgePoints(a, b) {
-    const from = [a.x, a.y + 48 * a.z];
-    const to = [b.x, b.y + 48 * b.z];
-    return [from, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 26], to];
-  }
-  function bridgeAt(a, b, q) {
-    const c = bridgePoints(a, b);
-    return [0, 1].map((i) => (1 - q) * (1 - q) * c[0][i] + 2 * (1 - q) * q * c[1][i] + q * q * c[2][i]);
-  }
-  const bridgeScale = (a, b) => Math.max(.42, Math.min(1, a.z, b.z));
-  function bridgeD(a, b) {
-    const c = bridgePoints(a, b);
-    return `M ${c[0].join(' ')} Q ${c[1].join(' ')} ${c[2].join(' ')}`;
   }
 
   // ---------- Info-bulle ----------
@@ -692,35 +661,6 @@
     const defs = s('defs', {}, svgNode);
     sharedDefs(defs);
 
-    // Ponts entre voisines (même rangée) et vers la rangée du dessus
-    const bridges = s('g', { class: 'isl-bridges', 'aria-hidden': 'true' }, svgNode);
-    const links = [];
-    pos.forEach((p, i) => {
-      if (i && pos[i - 1].row === p.row) links.push([pos[i - 1], p]);
-      const above = pos.filter((q) => q.row === p.row - 1).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
-      if (above) links.push([above, p]);
-    });
-    links.forEach(([a, b]) => {
-      const d = bridgeD(a, b);
-      const u = bridgeScale(a, b);
-      const line = (stroke, width, extra) => path(bridges, d, 'none', Object.assign({ stroke, 'stroke-width': width * u }, extra));
-      const raised = (dy, stroke, width, extra) => line(stroke, width, Object.assign({ transform: `translate(0 ${dy * u})` }, extra));
-      raised(6, '#6e4e37', 17);
-      line('#c99b68', 18);
-      line('#e4bf8c', 13);
-      line('#a87c52', 15, { 'stroke-dasharray': `${2.2 * u} ${9 * u}` });
-      // Garde-corps : poteaux et main courante de chaque côté
-      [-10, 9].forEach((side) => {
-        for (let i = 1; i < 12; i++) {
-          const [x, cy] = bridgeAt(a, b, i / 12);
-          const y = cy + side * u;
-          rect(bridges, x - 1.4 * u, y - 9 * u, 2.8 * u, 10 * u, '#8d6444', { rx: u });
-        }
-        raised(side - 8, '#a87a52', 2.6);
-        raised(side - 9, '#f3d8ab', 1);
-      });
-    });
-
     const dimSearch = !!state.search.trim();
     const badges = s('g', { 'aria-hidden': 'true' }, null);
     list.forEach((island, i) => {
@@ -753,26 +693,6 @@
       const side = i % 2 ? 1 : -1;
       ell(mist, p.x + side * 92 * p.z, p.y + 138 * p.z, 112 * p.z, 25 * p.z, 'url(#islMist)', { opacity: .62 });
       ell(mist, p.x - side * 66 * p.z, p.y + 160 * p.z, 80 * p.z, 17 * p.z, 'url(#islMist)', { opacity: .45 });
-    });
-
-    // Élèves qui se promènent sur les ponts
-    const walkers = s('g', { class: 'isl-walkers', 'aria-hidden': 'true' }, svgNode);
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const shirts = ['#5b8ed6', '#5aaf79', '#c9744f', '#8f74c9', '#d9a441'];
-    links.slice(0, 5).forEach(([a, b], i) => {
-      const d = bridgeD(a, b);
-      if (calm) {
-        student(walkers, ...bridgeAt(a, b, .5), shirts[i], bridgeScale(a, b));
-        return;
-      }
-      const w2 = s('g', {}, walkers);
-      student(w2, 0, 2, shirts[i], bridgeScale(a, b));
-      // Le temps écoulé depuis l'ouverture sert de départ : un nouveau dessin ne les ramène pas au début
-      const dur = 18 + i * 3;
-      s('animateMotion', {
-        path: d, dur: `${dur}s`, repeatCount: 'indefinite', keyPoints: '0.12;0.88;0.12', keyTimes: '0;0.5;1', calcMode: 'linear',
-        begin: `-${((performance.now() / 1000) + i * 5) % dur}s`,
-      }, w2);
     });
 
     // Les étiquettes passent au-dessus de tout le reste

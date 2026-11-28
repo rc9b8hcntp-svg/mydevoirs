@@ -1631,12 +1631,10 @@ dialog.editdlg[open] { display: flex; flex-direction: column; }
 :root[data-theme="dark"] .isl-scroll svg { filter: saturate(.95); }
 :root[data-theme="dark"] .isl-float { filter: brightness(.84) saturate(.9); }
 :root[data-theme="dark"] .isl:hover .isl-float, :root[data-theme="dark"] .isl:focus-visible .isl-float { filter: brightness(1); }
-:root[data-theme="dark"] .isl-bridges { filter: brightness(.66) saturate(.8); }
 :root[data-theme="dark"] .isl-glass { fill: #ffc533; }
 :root[data-theme="dark"] .isl-glass.hi { fill: #ffe88f; }
 :root[data-theme="dark"] .isl-lampglow { opacity: 1; }
 :root[data-theme="dark"] .isl-mist { opacity: .16; }
-.isl-walkers { pointer-events: none; }
 .isl-badge { pointer-events: none; }
 .isl-name { fill: #fff; font-size: 19px; font-weight: 700; letter-spacing: -.01em; paint-order: stroke; stroke: rgba(16, 32, 44, .25); stroke-width: 2px; }
 .isl-count { fill: #24313d; font-size: 14px; font-weight: 800; }
