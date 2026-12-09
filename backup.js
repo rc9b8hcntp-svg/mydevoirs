@@ -198,6 +198,17 @@ function sanitizeSettings(raw) {
   if (s.calMode === 'month' || s.calMode === 'week') out.calMode = s.calMode;
   if (s.language === 'fr' || s.language === 'en') out.language = s.language;
   if ([0, 3, 6, 12, 24].includes(Number(s.archiveMonths))) out.archiveMonths = Number(s.archiveMonths);
+  if (typeof s.autoBackup === 'boolean') out.autoBackup = s.autoBackup;
+  if (typeof s.globalShortcut === 'boolean') out.globalShortcut = s.globalShortcut;
+  if ([0, 120, 180, 240, 300].includes(Number(s.overloadMinutes))) out.overloadMinutes = Number(s.overloadMinutes);
+  if (s.goals && typeof s.goals === 'object' && !Array.isArray(s.goals)) {
+    const goals = {};
+    Object.keys(s.goals).slice(0, MAX_SUBJECTS).forEach((k) => {
+      const v = Number(s.goals[k]);
+      if (k.length <= 60 && Number.isFinite(v) && v > 0 && v <= 20) goals[k] = Math.round(v * 100) / 100;
+    });
+    out.goals = goals;
+  }
   if (Array.isArray(s.templates)) out.templates = sanitizeTemplates(s.templates);
   if (Array.isArray(s.notes)) out.notes = sanitizeNotes(s.notes);
   if (s.notifications && typeof s.notifications === 'object') out.notifications = normalizeSettings(s.notifications);

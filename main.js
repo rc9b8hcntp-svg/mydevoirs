@@ -1,5 +1,5 @@
 const http = require('http');
-const { app, BrowserWindow, ipcMain, Menu, shell, Notification, Tray, nativeImage, dialog, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, shell, Notification, Tray, nativeImage, dialog, screen, globalShortcut } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -159,7 +159,47 @@ function destroyTray() {
 }
 
 // Applique les réglages qui touchent le système (icône dans la zone de notification, démarrage de Windows)
+// ---------- Sauvegarde automatique (une copie par jour, 14 gardées) ----------
+const AUTO_BACKUP_KEEP = 14;
+const AUTO_BACKUP_NAME = /^devoirs-\d{4}-\d{2}-\d{2}\.json$/;
+const autoBackupDir = () => path.join(app.getPath('userData'), 'sauvegardes-auto');
+const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+function runAutoBackup() {
+  try {
+    const settings = readData().settings || {};
+    if (settings.autoBackup === false || !fs.existsSync(dataFile())) return;
+    const dir = autoBackupDir();
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(dataFile(), path.join(dir, `devoirs-${localDay()}.json`)); // la copie du jour reflète la dernière version
+    fs.readdirSync(dir).filter((n) => AUTO_BACKUP_NAME.test(n)).sort().reverse().slice(AUTO_BACKUP_KEEP)
+      .forEach((n) => { try { fs.unlinkSync(path.join(dir, n)); } catch (e) { /* ignoré */ } });
+  } catch (e) { /* une copie ratée ne doit jamais gêner l'appli */ }
+}
+
+// ---------- Raccourci global Ctrl+Alt+D : ouvre « Nouveau devoir » ----------
+const GLOBAL_SHORTCUT = 'CommandOrControl+Alt+D';
+let shortcutOn = false;
+function applyGlobalShortcut(settings) {
+  const want = !settings || settings.globalShortcut !== false;
+  if (want === shortcutOn) return;
+  try {
+    if (want) {
+      shortcutOn = globalShortcut.register(GLOBAL_SHORTCUT, () => {
+        const existed = !!mainWindow;
+        const win = showWindow();
+        const send = () => win.webContents.send('app:new');
+        if (!existed || win.webContents.isLoading()) win.webContents.once('did-finish-load', send); else send();
+      });
+    } else {
+      globalShortcut.unregister(GLOBAL_SHORTCUT);
+      shortcutOn = false;
+    }
+  } catch (e) { shortcutOn = false; }
+}
+
 function applySystemSettings(settings) {
+  applyGlobalShortcut(settings);
   const n = normalizeSettings(settings && settings.notifications);
   if (n.background) ensureTray(); else destroyTray();
   if (app.isPackaged) {
@@ -743,6 +783,40 @@ ipcMain.handle('backup:cancel', () => { pendingImport = null; return true; });
 
 // ---------- Impression et PDF ----------
 // La page se met en forme toute seule pour l'impression (feuille « #printSheet » dans la feuille de style)
+ipcMain.handle('autobackup:list', () => {
+  try {
+    const dir = autoBackupDir();
+    return fs.readdirSync(dir).filter((n) => AUTO_BACKUP_NAME.test(n)).sort().reverse().map((name) => {
+      let count = 0;
+      try { const d = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')); count = Array.isArray(d.homework) ? d.homework.length : 0; } catch (e) { /* copie illisible */ }
+      return { name, date: name.slice(8, 18), count };
+    });
+  } catch (e) { return []; }
+});
+ipcMain.handle('autobackup:restore', (_e, name) => {
+  try {
+    if (typeof name !== 'string' || !AUTO_BACKUP_NAME.test(name)) return false;
+    const data = JSON.parse(fs.readFileSync(path.join(autoBackupDir(), name), 'utf8'));
+    if (!data || !Array.isArray(data.homework)) return false;
+    if (fs.existsSync(dataFile())) fs.copyFileSync(dataFile(), path.join(app.getPath('userData'), 'avant-restauration.json'));
+    writeData(data);
+    applySystemSettings(data.settings || {});
+    refreshTrayMenu();
+    refreshWidget();
+    return true;
+  } catch (e) { return false; }
+});
+ipcMain.handle('ics:save', async (e, text, name) => {
+  try {
+    if (typeof text !== 'string' || text.length > 5 * 1024 * 1024) return { ok: false, error: true };
+    const win = BrowserWindow.fromWebContents(e.sender);
+    const safe = String(name || 'mes-devoirs.ics').replace(/[^\w.-]/g, '-').slice(0, 80);
+    const r = await dialog.showSaveDialog(win, { defaultPath: safe, filters: [{ name: 'Calendrier', extensions: ['ics'] }] });
+    if (r.canceled || !r.filePath) return { ok: false };
+    fs.writeFileSync(r.filePath, text, 'utf8');
+    return { ok: true };
+  } catch (err) { return { ok: false, error: true }; }
+});
 ipcMain.handle('print:run', (e) => new Promise((resolve) => {
   try {
     e.sender.print({ printBackground: true }, (ok, reason) => resolve({ ok: !!ok, reason: String(reason || '') }));
@@ -916,7 +990,8 @@ if (!gotLock) {
   });
   // macOS : les adresses mesdevoirs://… arrivent par cet événement (extension navigateur)
   app.on('open-url', (e, url) => { e.preventDefault(); const a = parseActionUrl(url); if (a) handleAction(a); });
-  app.on('before-quit', () => { isQuitting = true; });
+  app.on('before-quit', () => { isQuitting = true; runAutoBackup(); });
+  app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) { /* ignoré */ } });
 
   app.whenReady().then(() => {
     // Windows : pas de barre de menu. Mac : menu minimal, sans lui Cmd+C / Cmd+V / Cmd+Q ne marchent pas.
@@ -945,6 +1020,8 @@ if (!gotLock) {
     applySystemSettings(settings);
     if (settings.widgetAuto === true) createWidget();
     startScheduler();
+    runAutoBackup();
+    setInterval(runAutoBackup, 60 * 60 * 1000);
     app.on('activate', () => showWindow());
   });
 

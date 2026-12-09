@@ -1002,6 +1002,7 @@ function renderCalendar() {
     const key = ymd(date);
     const cell = el('div', 'cal-day' + (!week && date.getMonth() !== month ? ' other' : '') + (key === today ? ' today' : ''));
     cell.title = 'Ajouter un devoir ce jour-là';
+    cell.dataset.date = key;
     if (!week) cell.append(el('div', 'cal-num', String(date.getDate())));
 
     const box = el('div', 'cal-items');
@@ -1087,6 +1088,7 @@ function render() {
   renderSubjects();
   renderView();
   if (window.grades) window.grades.render();
+  if (window.plus) window.plus.render();
 }
 
 // ---------- Thème ----------
@@ -2910,6 +2912,7 @@ async function init() {
   if (window.extras) window.extras.init();
   if (window.notes) window.notes.init();
   if (window.grades) window.grades.init();
+  if (window.plus) window.plus.init();
   applyTheme();
   render();
   appReady = true;

@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mes Devoirs</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="plus.css">
 </head>
 <body>
   <div class="app">
@@ -64,6 +65,7 @@
             <button data-view="list"><span class="ico" data-icon="list"></span><span class="vlabel">Liste</span></button>
             <button data-view="calendar"><span class="ico" data-icon="calendar"></span>Calendrier</button>
           </div>
+          <button class="ghost small" id="revBtn" title="Planifier des révisions avant un contrôle">Révisions</button>
           <button class="icon-btn" id="statsBtn" title="Statistiques (Ctrl+I)" aria-label="Statistiques"><span class="ico" data-icon="chart"></span></button>
           <button class="icon-btn" id="printBtn" title="Imprimer ou enregistrer en PDF (Ctrl+P)" aria-label="Imprimer"><span class="ico" data-icon="printer"></span></button>
           <button class="icon-btn" id="themeBtn" title="Changer de thème (Ctrl+Maj+D)" aria-label="Changer de thème"><span class="ico" data-icon="moon"></span></button>
@@ -114,6 +116,7 @@
             <button class="ghost small" id="calToday">Aujourd'hui</button>
             <button class="icon-btn" id="calNext" title="Mois suivant" aria-label="Mois suivant"><span class="ico" data-icon="right"></span></button>
           </div>
+          <button class="ghost small" id="icsBtn" title="Exporter les devoirs à faire dans un fichier calendrier (.ics)">Exporter .ics</button>
           <span class="cal-note" id="calNote"></span>
         </div>
         <div class="cal-grid" id="calGrid"></div>
@@ -609,6 +612,17 @@
             <div class="desc">Confirmer avant de supprimer<small>Demande une confirmation avant de supprimer un devoir.</small></div>
             <input type="checkbox" class="switch" id="s-confirm" aria-label="Confirmer avant de supprimer">
           </div>
+
+          <div class="setting">
+            <div class="desc">Alerte de surcharge<small>Prévient quand les devoirs d'un jour dépassent ce temps de travail (30 min comptées si un devoir n'a pas de durée).</small></div>
+            <select id="s-overload" aria-label="Alerte de surcharge">
+              <option value="0">Désactivée</option>
+              <option value="120">Plus de 2 h par jour</option>
+              <option value="180">Plus de 3 h par jour</option>
+              <option value="240">Plus de 4 h par jour</option>
+              <option value="300">Plus de 5 h par jour</option>
+            </select>
+          </div>
         </section>
 
         <!-- Notifications -->
@@ -749,6 +763,11 @@
         <section data-panel="comfort" hidden>
           <h3 class="set-title">Confort</h3>
 
+          <div class="setting">
+            <div class="desc">Raccourci global Ctrl+Alt+D<small>Ouvre « Nouveau devoir » depuis n'importe où, même si l'appli est réduite.</small></div>
+            <input type="checkbox" class="switch" id="s-gshortcut" aria-label="Raccourci global Ctrl+Alt+D">
+          </div>
+
           <div class="group">
             <div class="group-label">Langue</div>
             <div class="seg wide" id="langSeg" role="radiogroup" aria-label="Langue">
@@ -820,6 +839,19 @@
         <section data-panel="backup" hidden>
           <h3 class="set-title">Sauvegarde</h3>
           <p class="hint top">Exporte tes données dans un fichier pour les garder en sécurité ou les retrouver sur un autre ordinateur, puis réimporte-le quand tu veux.</p>
+
+          <div class="group">
+            <div class="group-label">Sauvegarde automatique</div>
+            <div class="setting">
+              <div class="desc">Une copie par jour<small>Les 14 dernières copies sont gardées sur cet ordinateur, avec un bouton pour restaurer en un clic.</small></div>
+              <input type="checkbox" class="switch" id="s-autobackup" aria-label="Sauvegarde automatique">
+            </div>
+            <div class="setting">
+              <div class="desc">Copies disponibles<small>Restaurer garde d'abord tes données actuelles dans « avant-restauration.json ».</small></div>
+              <button type="button" class="ghost small" id="ab-refresh">Actualiser</button>
+            </div>
+            <div class="ab-list" id="abList"></div>
+          </div>
 
           <div class="group">
             <div class="group-label">Exporter</div>
@@ -935,6 +967,7 @@
   <script src="extras.js"></script>
   <script src="notes.js"></script>
   <script src="grades.js"></script>
+  <script src="plus.js"></script>
   <script src="islands.js"></script>
   <script src="ui.js"></script>
 </body>
