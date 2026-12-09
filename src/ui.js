@@ -74,4 +74,10 @@
     }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
     more.addEventListener('toggle', () => syncMore(false));
   }
+
+  // ---------- Minuteur Focus (src/focus.js) ----------
+  // Chargé à part pour garder ce fichier léger ; si le fichier manque, le reste de l'interface marche quand même.
+  const focus = document.createElement('script');
+  focus.src = 'focus.js';
+  document.body.appendChild(focus);
 }());
