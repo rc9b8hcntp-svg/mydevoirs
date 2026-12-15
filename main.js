@@ -122,8 +122,35 @@ function createWindow(startHidden) {
   });
   win.on('session-end', () => { isQuitting = true; }); // arrêt / déconnexion de Windows
   win.on('closed', () => { mainWindow = null; });
+  // Boutons dans la miniature de la barre des tâches : Windows ne les accepte qu'une fois la fenêtre affichée
+  win.once('ready-to-show', () => applyTaskbarButtons(win));
+  win.on('show', () => applyTaskbarButtons(win));
   mainWindow = win;
   return win;
+}
+
+// ---------- Boutons dans la barre des tâches Windows ----------
+// Ils apparaissent sous la miniature quand on survole l'icône de Mes Devoirs dans la barre des tâches.
+const taskbarIcon = (name) => nativeImage.createFromPath(path.join(__dirname, 'src', 'taskbar', name + '.png'));
+
+// Montre la fenêtre, puis lui envoie un message (en attendant que la page soit chargée si elle vient d'être recréée)
+function showWindowAndSend(channel, payload) {
+  const existed = !!mainWindow;
+  const win = showWindow();
+  const send = () => win.webContents.send(channel, payload);
+  if (!existed || win.webContents.isLoading()) win.webContents.once('did-finish-load', send); else send();
+}
+
+function applyTaskbarButtons(win) {
+  if (process.platform !== 'win32' || !win || win.isDestroyed()) return;
+  try {
+    win.setThumbnailButtons([
+      { tooltip: T('Nouveau devoir'), icon: taskbarIcon('nouveau'), click: () => showWindowAndSend('app:new') },
+      { tooltip: T('À faire'), icon: taskbarIcon('afaire'), click: () => showWindowAndSend('notif:open', 'todo') },
+      { tooltip: T('En retard'), icon: taskbarIcon('retard'), click: () => showWindowAndSend('notif:open', 'late') },
+      { tooltip: T('Mini-widget'), icon: taskbarIcon('widget'), click: () => toggleWidget() },
+    ]);
+  } catch (e) { /* les boutons de la barre des tâches ne doivent jamais gêner l'appli */ }
 }
 
 function showWindow() {
@@ -200,6 +227,7 @@ function applyGlobalShortcut(settings) {
 
 function applySystemSettings(settings) {
   applyGlobalShortcut(settings);
+  applyTaskbarButtons(mainWindow); // infobulles dans la bonne langue
   const n = normalizeSettings(settings && settings.notifications);
   if (n.background) ensureTray(); else destroyTray();
   if (app.isPackaged) {
