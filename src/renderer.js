@@ -2887,7 +2887,7 @@ async function init() {
   resetSignatures(); // point de départ pour savoir quels devoirs seront modifiés
   const pendingSpawned = applyPendingSpawns();
 
-  const defaults = { theme: 'light', accent: 'indigo', sort: 'date', startFilter: 'todo', defaultPriority: '1', confirmDelete: true, updateRepo: DEFAULT_UPDATE_REPO, view: 'list', layout: 'classic', calMode: 'month', updateTag: '', language: 'fr', archiveMonths: 6, lockAfter: 0, widgetAuto: false };
+  const defaults = { theme: 'light', accent: 'indigo', sort: 'date', startFilter: 'todo', defaultPriority: '1', confirmDelete: true, updateRepo: DEFAULT_UPDATE_REPO, view: 'list', layout: 'classic', calMode: 'month', updateTag: '', language: 'fr', archiveMonths: 6, lockAfter: 0, widgetAuto: false, taskbarBar: true };
   state.settings = Object.assign(defaults, data.settings);
   state.settings.updateRepo = DEFAULT_UPDATE_REPO; // dépôt des mises à jour non modifiable
   state.settings.defaultPriority = String(state.settings.defaultPriority);

@@ -29,6 +29,7 @@
       "sync.js",
       "schedule-import.js",
       "widget-preload.js",
+      "taskbar-preload.js",
       "src/**/*",
       "build/icon.png"
     ],

@@ -376,6 +376,7 @@
     try { open = await api.widgetState(); } catch (e) { /* indisponible */ }
     $('w-open').checked = open;
     $('w-auto').checked = !!state.settings.widgetAuto;
+    $('tb-bar').checked = state.settings.taskbarBar !== false;
   }
   $('w-open').addEventListener('change', async (e) => {
     let on = false;
@@ -383,6 +384,7 @@
     $('w-open').checked = on;
   });
   $('w-auto').addEventListener('change', (e) => { state.settings.widgetAuto = e.target.checked; persist(); });
+  $('tb-bar').addEventListener('change', (e) => { state.settings.taskbarBar = e.target.checked; persist(); });
   $('widgetBtn').addEventListener('click', async () => {
     let on = false;
     try { on = await api.toggleWidget(); } catch (e) { return; }
