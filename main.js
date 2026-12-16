@@ -121,7 +121,7 @@ function createWindow(startHidden) {
     showTrayHintOnce();
   });
   win.on('session-end', () => { isQuitting = true; }); // arrêt / déconnexion de Windows
-  win.on('closed', () => { mainWindow = null; });
+  win.on('closed', () => { mainWindow = null; closeBarIfOrphan(); });
   mainWindow = win;
   return win;
 }
@@ -132,6 +132,97 @@ function showWindow() {
   mainWindow.show();
   mainWindow.focus();
   return mainWindow;
+}
+
+// Montre la fenêtre, puis lui envoie un message (en attendant que la page soit chargée si elle vient d'être recréée)
+function showWindowAndSend(channel, payload) {
+  const existed = !!mainWindow;
+  const win = showWindow();
+  const send = () => win.webContents.send(channel, payload);
+  if (!existed || win.webContents.isLoading()) win.webContents.once('did-finish-load', send); else send();
+}
+
+// ---------- Boutons dans la barre des tâches Windows (côté gauche) ----------
+// Windows ne permet pas d'ajouter de vrais boutons dans sa barre des tâches : on pose donc une petite fenêtre
+// sans cadre, transparente et toujours au-dessus, exactement sur la partie gauche de la barre.
+const TASKBAR_BAR_WIDTH = 184;
+const TASKBAR_BAR_MARGIN = 8;
+let barWin = null;
+let barTimer = null;
+let barLastBounds = '';
+
+// Hauteur de la barre des tâches = espace pris par Windows en bas de l'écran. Null si elle n'est pas en bas
+// ou si elle se masque toute seule : on ne pose rien par-dessus les autres fenêtres dans ce cas.
+function taskbarBarBounds() {
+  const d = screen.getPrimaryDisplay();
+  const h = (d.bounds.y + d.bounds.height) - (d.workArea.y + d.workArea.height);
+  if (h < 24) return null;
+  return { x: d.bounds.x + TASKBAR_BAR_MARGIN, y: d.bounds.y + d.bounds.height - h, width: TASKBAR_BAR_WIDTH, height: h };
+}
+
+function placeTaskbarBar() {
+  if (!barWin || barWin.isDestroyed()) return;
+  const b = taskbarBarBounds();
+  if (!b) { barLastBounds = ''; if (barWin.isVisible()) barWin.hide(); return; }
+  const key = [b.x, b.y, b.width, b.height].join(',');
+  if (key !== barLastBounds) { barWin.setBounds(b); barLastBounds = key; }
+  if (!barWin.isVisible()) barWin.showInactive();
+  // La barre des tâches repasse devant quand on clique dessus : on remet nos boutons au-dessus
+  barWin.setAlwaysOnTop(true, 'screen-saver');
+  barWin.moveTop();
+}
+
+function createTaskbarBar() {
+  if (barWin) return barWin;
+  const win = new BrowserWindow({
+    width: TASKBAR_BAR_WIDTH,
+    height: 48,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    focusable: false, // un clic sur un bouton ne vole pas le focus à la fenêtre en cours
+    hasShadow: false,
+    alwaysOnTop: true,
+    show: false,
+    title: 'Mes Devoirs · barre des tâches',
+    icon: ICON_PATH,
+    webPreferences: { preload: path.join(__dirname, 'taskbar-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  win.setMenuBarVisibility(false);
+  win.loadFile(path.join(__dirname, 'src', 'taskbar.html'));
+  win.once('ready-to-show', placeTaskbarBar);
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.on('closed', () => {
+    clearInterval(barTimer);
+    barTimer = null;
+    barWin = null;
+    barLastBounds = '';
+  });
+  barWin = win;
+  barTimer = setInterval(placeTaskbarBar, 1000);
+  return win;
+}
+
+function applyTaskbarBar(settings) {
+  if (process.platform !== 'win32') return;
+  if (!settings || settings.taskbarBar !== false) {
+    createTaskbarBar();
+    if (!barWin.webContents.isLoading()) barWin.webContents.send('taskbar:refresh'); // infobulles dans la bonne langue
+    placeTaskbarBar();
+  } else if (barWin) {
+    barWin.close();
+  }
+}
+
+// Sans les boutons, il ne reste plus que cette fenêtre : si Windows doit quitter l'appli, on la ferme aussi
+function closeBarIfOrphan() {
+  if (barWin && !mainWindow && !widgetWin && !isQuitting && !notifSettings().background) barWin.close();
 }
 
 // ---------- Zone de notification (tray) ----------
@@ -200,6 +291,7 @@ function applyGlobalShortcut(settings) {
 
 function applySystemSettings(settings) {
   applyGlobalShortcut(settings);
+  applyTaskbarBar(settings);
   const n = normalizeSettings(settings && settings.notifications);
   if (n.background) ensureTray(); else destroyTray();
   if (app.isPackaged) {
@@ -497,7 +589,7 @@ function createWidget() {
   };
   win.on('moved', saveBounds);
   win.on('resized', saveBounds);
-  win.on('closed', () => { clearTimeout(t); widgetWin = null; });
+  win.on('closed', () => { clearTimeout(t); widgetWin = null; closeBarIfOrphan(); });
   widgetWin = win;
   return win;
 }
@@ -630,6 +722,23 @@ ipcMain.handle('widget:pin', () => {
 });
 ipcMain.handle('widget:toggle', (_e, force) => toggleWidget(typeof force === 'boolean' ? force : undefined));
 ipcMain.handle('widget:state', () => !!widgetWin);
+
+// Boutons de la barre des tâches : seules ces quatre actions sont permises
+ipcMain.handle('taskbar:labels', () => ({
+  new: T('Nouveau devoir'),
+  todo: T('À faire'),
+  late: T('En retard'),
+  widget: T('Mini-widget'),
+}));
+ipcMain.handle('taskbar:click', (e, action) => {
+  if (!barWin || e.sender !== barWin.webContents) return false;
+  if (action === 'new') showWindowAndSend('app:new');
+  else if (action === 'todo') showWindowAndSend('notif:open', 'todo');
+  else if (action === 'late') showWindowAndSend('notif:open', 'late');
+  else if (action === 'widget') toggleWidget();
+  else return false;
+  return true;
+});
 
 const actionFromArgv = (argv) => (argv || []).map(parseActionUrl).find(Boolean) || null;
 

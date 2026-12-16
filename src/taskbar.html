@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes Devoirs · barre des tâches</title>
+  <link rel="stylesheet" href="taskbar.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Mes Devoirs">
+    <button type="button" class="btn new" data-act="new" title="Nouveau devoir" aria-label="Nouveau devoir">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" class="btn todo" data-act="todo" title="À faire" aria-label="À faire">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.5 2.5 4.6-5"/></svg>
+    </button>
+    <button type="button" class="btn late" data-act="late" title="En retard" aria-label="En retard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v4.9M12 16.2h.01"/></svg>
+    </button>
+    <button type="button" class="btn widget" data-act="widget" title="Mini-widget" aria-label="Mini-widget">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M8.7 10h6.6M8.7 14h3.8"/></svg>
+    </button>
+  </nav>
+  <script src="taskbar.js"></script>
+</body>
+</html>

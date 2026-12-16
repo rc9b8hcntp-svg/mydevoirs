@@ -1,0 +1,67 @@
+/* Petite barre de boutons posée sur la partie gauche de la barre des tâches Windows */
+:root {
+  --btn-bg: rgba(255, 255, 255, 0.55);
+  --btn-hover: rgba(255, 255, 255, 0.85);
+  --btn-press: rgba(255, 255, 255, 0.4);
+  --icon: #1f2430;
+  --new: #4f6ef7;
+  --todo: #22a66e;
+  --late: #e5484d;
+  --widget: #7c5ce6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --btn-bg: rgba(255, 255, 255, 0.09);
+    --btn-hover: rgba(255, 255, 255, 0.18);
+    --btn-press: rgba(255, 255, 255, 0.07);
+    --icon: #f2f4fa;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+.bar {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: var(--btn-bg);
+  color: var(--icon);
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+.btn:hover { background: var(--btn-hover); }
+.btn:active { background: var(--btn-press); transform: scale(0.94); }
+.btn:focus-visible { outline: 2px solid var(--new); outline-offset: -2px; }
+
+.btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn.new { color: var(--new); }
+.btn.todo { color: var(--todo); }
+.btn.late { color: var(--late); }
+.btn.widget { color: var(--widget); }
