@@ -18,7 +18,7 @@
     ['Avancement Semestriel', 'Semester progress'], ['Avancement Semestriel : —', 'Semester progress: —'], ['Aucun devoir daté ce semestre', 'No dated assignments this semester'],
     // --- Barre des tâches Windows
     ['Barre des tâches Windows', 'Windows taskbar'], ['Boutons dans la barre des tâches', 'Taskbar buttons'],
-    ['Quatre petits boutons à gauche de la barre des tâches : nouveau devoir, à faire, en retard et mini-widget.', 'Four small buttons on the left of the taskbar: new assignment, to do, late and mini widget.'],
+    ['Quatre petits boutons à gauche de la barre des tâches : nouveau devoir, à faire, en retard et mini-widget. Si la barre se masque toute seule, ils apparaissent avec elle.', 'Four small buttons on the left of the taskbar: new assignment, to do, late and mini widget. If the taskbar hides itself, they appear with it.'],
     ['Afficher les boutons dans la barre des tâches', 'Show the buttons in the taskbar'],
     // --- Onglet Notes
     // --- Onglet Notes /20

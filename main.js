@@ -145,31 +145,59 @@ function showWindowAndSend(channel, payload) {
 // ---------- Boutons dans la barre des tâches Windows (côté gauche) ----------
 // Windows ne permet pas d'ajouter de vrais boutons dans sa barre des tâches : on pose donc une petite fenêtre
 // sans cadre, transparente et toujours au-dessus, exactement sur la partie gauche de la barre.
+// Si la barre des tâches se masque toute seule, les boutons apparaissent en même temps qu'elle (quand la souris
+// touche le bas de l'écran) et disparaissent quand la souris s'en éloigne.
 const TASKBAR_BAR_WIDTH = 184;
 const TASKBAR_BAR_MARGIN = 8;
+const TASKBAR_AUTO_HEIGHT = 48;   // hauteur supposée d'une barre masquée (Windows 11 : 48)
+const TASKBAR_EDGE = 3;           // Windows montre sa barre quand la souris touche ces derniers pixels
+const TASKBAR_HIDE_DELAY = 700;   // délai avant de cacher les boutons une fois la souris partie
 let barWin = null;
 let barTimer = null;
 let barLastBounds = '';
+let barLastRaise = 0;
+let barVisibleUntil = 0;
 
-// Hauteur de la barre des tâches = espace pris par Windows en bas de l'écran. Null si elle n'est pas en bas
-// ou si elle se masque toute seule : on ne pose rien par-dessus les autres fenêtres dans ce cas.
-function taskbarBarBounds() {
+// Où poser les boutons ? { auto, bounds, display } — ou null si la barre des tâches n'est pas en bas de l'écran.
+// Barre visible : sa hauteur = l'espace pris par Windows en bas. Barre masquée automatiquement : Windows ne
+// réserve (presque) rien, et aucun autre côté de l'écran n'est pris non plus.
+function taskbarBarMode() {
   const d = screen.getPrimaryDisplay();
-  const h = (d.bounds.y + d.bounds.height) - (d.workArea.y + d.workArea.height);
-  if (h < 24) return null;
-  return { x: d.bounds.x + TASKBAR_BAR_MARGIN, y: d.bounds.y + d.bounds.height - h, width: TASKBAR_BAR_WIDTH, height: h };
+  const b = d.bounds;
+  const w = d.workArea;
+  const bottom = b.y + b.height;
+  const h = bottom - (w.y + w.height);
+  if (h >= 24) return { auto: false, display: d, bounds: { x: b.x + TASKBAR_BAR_MARGIN, y: bottom - h, width: TASKBAR_BAR_WIDTH, height: h } };
+  const TOL = 8;
+  const free = Math.abs(w.x - b.x) <= TOL && Math.abs(w.y - b.y) <= TOL && Math.abs(w.width - b.width) <= TOL;
+  if (!free) return null; // barre à gauche, à droite ou en haut
+  return { auto: true, display: d, bounds: { x: b.x + TASKBAR_BAR_MARGIN, y: bottom - TASKBAR_AUTO_HEIGHT, width: TASKBAR_BAR_WIDTH, height: TASKBAR_AUTO_HEIGHT } };
 }
 
 function placeTaskbarBar() {
   if (!barWin || barWin.isDestroyed()) return;
-  const b = taskbarBarBounds();
-  if (!b) { barLastBounds = ''; if (barWin.isVisible()) barWin.hide(); return; }
+  const m = taskbarBarMode();
+  if (!m) { barLastBounds = ''; barVisibleUntil = 0; if (barWin.isVisible()) barWin.hide(); return; }
+  const now = Date.now();
+  if (m.auto) {
+    const p = screen.getCursorScreenPoint();
+    const d = m.display.bounds;
+    const inScreen = p.x >= d.x && p.x < d.x + d.width;
+    if (inScreen && p.y >= d.y + d.height - TASKBAR_EDGE) barVisibleUntil = now + TASKBAR_HIDE_DELAY; // la barre des tâches se montre
+    else if (inScreen && barWin.isVisible() && p.y >= m.bounds.y) barVisibleUntil = now + TASKBAR_HIDE_DELAY; // souris sur la zone de la barre
+    if (now >= barVisibleUntil) { if (barWin.isVisible()) barWin.hide(); return; }
+  }
+  const b = m.bounds;
   const key = [b.x, b.y, b.width, b.height].join(',');
   if (key !== barLastBounds) { barWin.setBounds(b); barLastBounds = key; }
-  if (!barWin.isVisible()) barWin.showInactive();
-  // La barre des tâches repasse devant quand on clique dessus : on remet nos boutons au-dessus
-  barWin.setAlwaysOnTop(true, 'screen-saver');
-  barWin.moveTop();
+  const justShown = !barWin.isVisible();
+  if (justShown) barWin.showInactive();
+  // La barre des tâches repasse devant quand on clique dessus (ou quand elle se déploie) : on remet nos boutons au-dessus
+  if (justShown || m.auto || now - barLastRaise >= 1000) {
+    barWin.setAlwaysOnTop(true, 'screen-saver');
+    barWin.moveTop();
+    barLastRaise = now;
+  }
 }
 
 function createTaskbarBar() {
@@ -205,7 +233,7 @@ function createTaskbarBar() {
     barLastBounds = '';
   });
   barWin = win;
-  barTimer = setInterval(placeTaskbarBar, 1000);
+  barTimer = setInterval(placeTaskbarBar, 150);
   return win;
 }
 
