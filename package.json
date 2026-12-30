@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Un logiciel simple pour noter ses devoirs",
   "main": "main.js",
-  "author": "Maxence",
+  "author": "Claude",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -14,7 +14,7 @@
   "build": {
     "appId": "fr.maxence.mesdevoirs",
     "productName": "Mes Devoirs",
-    "copyright": "Maxence",
+    "copyright": "Claude",
     "directories": {
       "output": "dist"
     },
